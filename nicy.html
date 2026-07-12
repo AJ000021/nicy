@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For Nicy</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap');
+
+  :root{
+    --wine: #b3496b;
+    --wine-deep: #7a2f4d;
+    --blush: #ffd9e4;
+    --paper: #fbf3e6;
+    --paper-shadow: #e8dcc7;
+    --gold: #c8a15e;
+    --ink: #3a2b28;
+    --sakura1: #ffc4d6;
+    --sakura2: #ff8fab;
+    --sakura3: #ffe4ec;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    height: 100%;
+    margin: 0;
+  }
+
+  body{
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(circle at 20% 20%, #ffb8cf 0%, transparent 45%),
+      radial-gradient(circle at 80% 80%, #ff9cb8 0%, transparent 50%),
+      linear-gradient(160deg, #ffc9dc, #ffa9c4 55%, #ff8fab);
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+    overflow-y: auto;
+    position: relative;
+    padding: 24px 16px;
+  }
+
+  /* drifting sakura blossoms */
+  .petal{
+    position: absolute;
+    top: -6%;
+    width: 16px;
+    height: 16px;
+    opacity: .8;
+    animation: fall linear infinite;
+    will-change: transform;
+  }
+
+  .petal svg{
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: drop-shadow(0 2px 2px rgba(122,47,77,.25));
+  }
+
+  @keyframes fall{
+    0%{ transform: translate(0, 0) rotate(0deg); }
+    50%{ transform: translate(24px, 55vh) rotate(180deg); }
+    100%{ transform: translate(-10px, 112vh) rotate(340deg); }
+  }
+
+  .scene{
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    color: #7a2f4d;
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+    padding: 0 8px;
+  }
+
+  .prompt{
+    font-family: 'Playfair Display', serif;
+    font-weight: 500;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    font-size: clamp(11px, 3vw, 13px);
+    opacity: .8;
+    margin-bottom: clamp(18px, 6vw, 28px);
+  }
+
+  /* envelope */
+  .envelope{
+    width: 100%;
+    max-width: 260px;
+    aspect-ratio: 260 / 170;
+    margin: 0 auto;
+    position: relative;
+    cursor: pointer;
+    filter: drop-shadow(0 18px 30px rgba(0,0,0,.45));
+  }
+
+  .env-body{
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, #efe1c9, #e2d0b0);
+    border-radius: 4px;
+  }
+
+  .env-flap{
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 53%;
+    background: linear-gradient(160deg, #d8c19a, #c8ac7c);
+    clip-path: polygon(0 0, 100% 0, 50% 88%);
+    transform-origin: top;
+    transition: transform .7s cubic-bezier(.7,-0.2,.3,1.3);
+    border-radius: 4px 4px 0 0;
+    z-index: 3;
+  }
+
+  .envelope.open .env-flap{
+    transform: rotateX(150deg);
+  }
+
+  .env-shadow-fold{
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(200deg, transparent 45%, rgba(0,0,0,.08) 100%);
+    clip-path: polygon(0 100%, 50% 35%, 100% 100%);
+    z-index: 1;
+  }
+
+  .seal{
+    position: absolute;
+    top: 36%;
+    left: 50%;
+    transform: translate(-50%, 0);
+    width: 18%;
+    height: 27%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #8a2436, var(--wine-deep) 75%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    color: var(--gold);
+    font-size: clamp(14px, 5vw, 18px);
+    z-index: 4;
+    box-shadow: 0 3px 6px rgba(0,0,0,.4), inset 0 0 6px rgba(0,0,0,.5);
+    transition: transform .5s ease, opacity .5s ease;
+  }
+
+  .envelope.open .seal{
+    transform: translate(-50%, -14px) scale(0.8);
+    opacity: 0;
+  }
+
+  .env-back{
+    position: absolute;
+    inset: 6px 6px 0 6px;
+    height: 40%;
+    background: var(--paper);
+    border-radius: 2px 2px 0 0;
+    z-index: 2;
+    box-shadow: 0 -2px 6px rgba(0,0,0,.08) inset;
+  }
+
+  .hint{
+    margin-top: clamp(16px, 5vw, 26px);
+    font-size: clamp(13px, 3.6vw, 15px);
+    font-style: italic;
+    opacity: .6;
+  }
+
+  /* modal / letter */
+  .overlay{
+    position: fixed;
+    inset: 0;
+    background: rgba(20,4,10,.55);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .5s ease;
+    z-index: 10;
+    padding: 16px;
+  }
+
+  .overlay.show{
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .letter{
+    position: relative;
+    background:
+      repeating-linear-gradient(var(--paper), var(--paper) 27px, #f1e6d3 28px),
+      var(--paper);
+    max-width: 560px;
+    width: 100%;
+    max-height: 85vh;
+    max-height: 85dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: clamp(28px, 8vw, 48px) clamp(20px, 7vw, 46px) clamp(24px, 6vw, 40px);
+    border-radius: 3px;
+    box-shadow: 0 30px 60px rgba(0,0,0,.5), 0 0 0 1px var(--paper-shadow);
+    transform: translateY(40px) scale(.94);
+    opacity: 0;
+    transition: transform .55s cubic-bezier(.2,.9,.3,1.2), opacity .5s ease;
+  }
+
+  .overlay.show .letter{
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+
+  .letter::before{
+    content: "";
+    position: absolute;
+    left: clamp(20px, 6vw, 34px);
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgba(180,40,60,.15);
+    display: none;
+  }
+
+  @media (min-width: 481px){
+    .letter::before{ display: block; }
+  }
+
+  .letter h1{
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(21px, 6vw, 28px);
+    color: var(--wine);
+    margin: 0 0 20px;
+    font-weight: 700;
+    padding-right: 28px;
+  }
+
+  .letter p{
+    font-size: clamp(16px, 4.2vw, 20px);
+    line-height: 1.6;
+    color: var(--ink);
+    margin: 0 0 16px;
+  }
+
+  .signature{
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(18px, 4.6vw, 22px);
+    color: var(--wine);
+    margin-top: 8px;
+    text-align: right;
+  }
+
+  .close-btn{
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 44px;
+    height: 44px;
+    border: none;
+    background: transparent;
+    color: var(--wine);
+    font-size: 24px;
+    cursor: pointer;
+    line-height: 1;
+    opacity: .6;
+    transition: opacity .2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .close-btn:hover, .close-btn:active{ opacity: 1; }
+
+  @media (prefers-reduced-motion: reduce){
+    .env-flap, .seal, .letter, .overlay, .petal{ transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="scene">
+  <div class="prompt">tap the seal to open</div>
+  <div class="envelope" id="envelope">
+    <div class="env-shadow-fold"></div>
+    <div class="env-back"></div>
+    <div class="env-body"></div>
+    <div class="env-flap"></div>
+    <div class="seal">N</div>
+  </div>
+  <div class="hint">a letter, waiting for you</div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="letter">
+    <button class="close-btn" id="closeBtn" aria-label="Close letter">&times;</button>
+    <h1>Hello Nicy,</h1>
+    <p>You've walked through storms with such grace, and I admire the strength that shines within you. I long to know the depths of your heart the thoughts that drift through your mind, the feelings that make you who you are, the essence of your soul. I don't want just a glimpse of you, I want to truly understand you, to cherish every part of you.</p>
+    <p>I know others may have played with your emotions, but my intentions are pure. My feelings for you are not fleeting, they are steady, sincere, and meant to bring you peace. Let me be the one who shows you love that is gentle, honest, and true.</p>
+    <div class="signature">— always</div>
+  </div>
+</div>
+
+<script>
+  const envelope = document.getElementById('envelope');
+  const overlay = document.getElementById('overlay');
+  const closeBtn = document.getElementById('closeBtn');
+
+  envelope.addEventListener('click', () => {
+    envelope.classList.add('open');
+    setTimeout(() => overlay.classList.add('show'), 450);
+  });
+
+  function closeLetter(){
+    overlay.classList.remove('show');
+    setTimeout(() => envelope.classList.remove('open'), 300);
+  }
+
+  closeBtn.addEventListener('click', closeLetter);
+  overlay.addEventListener('click', (e) => {
+    if(e.target === overlay) closeLetter();
+  });
+
+  // gentle drifting sakura blossoms
+  const sakuraSVG = `
+    <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+      <g>
+        <path d="M16 16 C16 16 13 8 8 8 C4 8 3 12 6 15 C9 18 16 16 16 16 Z" fill="url(#g)"/>
+        <path d="M16 16 C16 16 24 8 29 12 C32 15 29 19 25 18 C20 17 16 16 16 16 Z" fill="url(#g)"/>
+        <path d="M16 16 C16 16 8 21 9 27 C10 31 15 30 16 26 C17 22 16 16 16 16 Z" fill="url(#g)"/>
+        <path d="M16 16 C16 16 22 23 27 20 C31 18 29 13 25 14 C20 15 16 16 16 16 Z" fill="url(#g)"/>
+        <path d="M16 16 C16 16 12 9 7 11 C3 13 4 18 8 18 C12 19 16 16 16 16 Z" fill="url(#g)"/>
+        <circle cx="16" cy="16" r="2.4" fill="#ff8fab"/>
+      </g>
+      <defs>
+        <radialGradient id="g" cx="30%" cy="30%" r="80%">
+          <stop offset="0%" stop-color="#fff0f5"/>
+          <stop offset="100%" stop-color="#ffb3c6"/>
+        </radialGradient>
+      </defs>
+    </svg>
+  `;
+
+  const body = document.body;
+  for(let i=0;i<22;i++){
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.innerHTML = sakuraSVG;
+    p.style.left = Math.random()*100 + 'vw';
+    p.style.animationDuration = (9 + Math.random()*9) + 's';
+    p.style.animationDelay = (Math.random()*12) + 's';
+    p.style.opacity = 0.55 + Math.random()*0.35;
+    const scale = 0.5 + Math.random()*0.9;
+    p.style.width = (16*scale) + 'px';
+    p.style.height = (16*scale) + 'px';
+    body.appendChild(p);
+  }
+</script>
+
+</body>
+</html>
